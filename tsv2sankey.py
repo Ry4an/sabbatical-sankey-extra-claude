@@ -1,17 +1,34 @@
+import argparse
 import sys
 
-percent_mode = len(sys.argv) > 1 and sys.argv[1] == "--percent"
+parser = argparse.ArgumentParser()
+parser.add_argument("--source", default="source")
+parser.add_argument("--amount", default="dollars")
+parser.add_argument("--dest", default="dest")
+args = parser.parse_args()
 
-line = sys.stdin.readline()
-while (line):
+header = sys.stdin.readline().strip().split("\t")
+col = {name: i for i, name in enumerate(header)}
+
+percent_mode = None
+
+for line in sys.stdin:
     line = line.strip()
-    (source, dollars, dest, percent) = line.split("\t")
-    amount = percent.rstrip("%") if percent_mode else dollars.lstrip("$")
+    if not line:
+        continue
+    fields = line.split("\t")
+    source = fields[col[args.source]]
+    dest = fields[col[args.dest]]
+    raw = fields[col[args.amount]]
+    if percent_mode is None:
+        percent_mode = raw.endswith("%")
+    amount = raw.lstrip("$").rstrip("%")
     print(f"{source} [{amount}] {dest}")
-    line = sys.stdin.readline()
 
+if percent_mode is None:
+    percent_mode = False
 
-print ("""
+print("""
 // === Settings ===
 
 size w 600
@@ -58,7 +75,7 @@ labelposition autoalign 0
  breakpoint 4
 value format ',.'
 """,
-" prefix '$'" if not percent_mode else " suffix '%'",
+" suffix '%'" if percent_mode else " prefix '$'",
 """
 themeoffset a 6
  b 0
