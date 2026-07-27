@@ -1,5 +1,6 @@
 import argparse
 import sys
+import urllib.request
 import plotly.graph_objects as go
 
 parser = argparse.ArgumentParser()
@@ -7,13 +8,20 @@ parser.add_argument("--source", default="source")
 parser.add_argument("--amount", default="dollars")
 parser.add_argument("--dest", default="dest")
 parser.add_argument("--output", default="sankey.png")
+parser.add_argument("--url")
 args = parser.parse_args()
 
-header = sys.stdin.readline().strip().split("\t")
+if args.url:
+    response = urllib.request.urlopen(args.url)
+    lines = iter(response.read().decode("utf-8").splitlines())
+else:
+    lines = iter(sys.stdin)
+
+header = next(lines).strip().split("\t")
 col = {name: i for i, name in enumerate(header)}
 
 flows = []
-for line in sys.stdin:
+for line in lines:
     line = line.strip()
     if not line:
         continue
